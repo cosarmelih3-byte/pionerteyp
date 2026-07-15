@@ -1,0 +1,324 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+  <title>Pioneer Teyp Simülatörü</title>
+  <style>
+    /* Genel Arka Plan ve Hizalama */
+    body {
+      background-color: #0d0d0d;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      height: 100vh;
+      margin: 0;
+      font-family: 'Courier New', Courier, monospace;
+      overflow: hidden;
+    }
+
+    /* Teybin Ana Gövdesi (Tüm ekranlara tam uyumlu) */
+    .teyp-govde {
+      width: 95%;
+      max-width: 650px;
+      height: auto;
+      min-height: 280px;
+      background-color: #1a1a1a;
+      border: 4px solid #ff3333;
+      border-radius: 15px;
+      padding: 20px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      box-shadow: 0 0 25px rgba(255, 51, 51, 0.3);
+      box-sizing: border-box;
+      gap: 15px;
+    }
+
+    /* Sol Bölüm: Volume Tuşu */
+    .ses-tusu-alani {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      flex: 1;
+      min-width: 130px;
+    }
+
+    .ses-tusu {
+      width: 120px;
+      height: 120px;
+      border-radius: 50%;
+      background: radial-gradient(circle, #2a2a2a, #111111);
+      border: 5px solid #3399ff;
+      box-shadow: 0 0 15px rgba(51, 153, 255, 0.5);
+      cursor: grab;
+      position: relative;
+      transition: transform 0.1s ease;
+      touch-action: none; /* Mobil kaydırmayı engeller */
+    }
+
+    .ses-cizgisi {
+      position: absolute;
+      width: 6px;
+      height: 40px;
+      background-color: #3399ff;
+      top: 10px;
+      left: 57px;
+      border-radius: 3px;
+    }
+
+    .etiket {
+      color: #3399ff;
+      font-size: 12px;
+      margin-top: 10px;
+      font-weight: bold;
+      text-shadow: 0 0 5px rgba(51, 153, 255, 0.5);
+    }
+
+    /* Sağ Panel */
+    .sag-panel {
+      flex: 2;
+      min-width: 250px;
+      display: flex;
+      flex-direction: column;
+      gap: 15px;
+    }
+
+    /* Sarı Alan: Ekran */
+    .ekran {
+      height: 120px;
+      background-color: #0a150a;
+      border: 3px solid #ffcc00;
+      border-radius: 8px;
+      padding: 10px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      box-shadow: inset 0 0 15px rgba(255, 204, 0, 0.2);
+      overflow-y: auto;
+    }
+
+    .ekran-yazi {
+      color: #ffcc00;
+      font-size: 13px;
+      font-weight: bold;
+      letter-spacing: 1px;
+      text-shadow: 0 0 8px rgba(255, 204, 0, 0.8);
+    }
+
+    .sarki-satir {
+      padding: 5px;
+      cursor: pointer;
+      border-bottom: 1px dotted rgba(255, 204, 0, 0.2);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .sarki-satir:active {
+      background-color: rgba(255, 204, 0, 0.3);
+    }
+
+    .sarki-satir.caliyor {
+      color: #00ff66;
+      text-shadow: 0 0 8px rgba(0, 255, 102, 0.8);
+      font-weight: bold;
+    }
+
+    .ses-seviyesi {
+      color: #ffcc00;
+      font-size: 12px;
+      text-align: right;
+      text-shadow: 0 0 5px rgba(255, 204, 0, 0.8);
+      margin-top: 5px;
+    }
+
+    /* Yeşil Alan: Komut Tuşları */
+    .komut-tuslari {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 8px;
+    }
+
+    .tus {
+      background-color: #222;
+      color: #00ff66;
+      border: 2px solid #00ff66;
+      border-radius: 5px;
+      padding: 10px 5px;
+      font-size: 12px;
+      font-weight: bold;
+      cursor: pointer;
+      font-family: inherit;
+      transition: all 0.2s;
+    }
+
+    .play-tus {
+      border-color: #ff3333;
+      color: #ff3333;
+    }
+
+    .tus:active {
+      background-color: #00ff66;
+      color: #111;
+    }
+
+    .play-tus:active {
+      background-color: #ff3333;
+      color: #111;
+    }
+  </style>
+</head>
+<body>
+
+<div class="teyp-govde">
+  <div class="ses-tusu-alani">
+    <div class="ses-tusu" id="sesTusu">
+      <div class="ses-cizgisi"></div>
+    </div>
+    <span class="etiket">VOLUME</span>
+  </div>
+
+  <div class="sag-panel">
+    <div class="ekran" id="ekran">
+      <div id="ekranYaziAlani" class="ekran-yazi">PIONEER - READY<br><br>[APP] TUSUNA BASIP ŞARKI YÜKLEYİN</div>
+      <div class="ses-seviyesi" id="sesGostergesi">VOL: 50%</div>
+    </div>
+
+    <div class="komut-tuslari">
+      <button class="tus play-tus" id="playBtn" onclick="playPause()">▶ PLAY</button>
+      <button class="tus" onclick="oncekiSarki()">⏮ PREV</button>
+      <button class="tus" onclick="sonrakiSarki()">NEXT ⏭</button>
+      <button class="tus" onclick="renkDegistir()">🎨 COLOR</button>
+      <button class="tus" onclick="tetikleDosyaSecici()">🎵 APP</button>
+    </div>
+  </div>
+  
+  <input type="file" id="dosyaSecici" accept="audio/*" multiple style="display: none;" onchange="sarkiYukle(event)">
+  <audio id="sesCalici" style="display: none;"></audio>
+</div>
+
+<script>
+const sesTusu = document.getElementById('sesTusu');
+const sesGostergesi = document.getElementById('sesGostergesi');
+const sesCalici = document.getElementById('sesCalici');
+const ekranYaziAlani = document.getElementById('ekranYaziAlani');
+const playBtn = document.getElementById('playBtn');
+
+let aci = 0;
+let surukleniyor = false;
+let sarkiListesi = [];
+let aktifSarkiIndex = -1;
+
+sesCalici.volume = 0.5;
+
+function dondur(e) {
+  if (!surukleniyor) return;
+  const dokunma = e.touches ? e.touches[0] : e;
+  const tusKutusu = sesTusu.getBoundingClientRect();
+  const merkezX = tusKutusu.left + tusKutusu.width / 2;
+  const merkezY = tusKutusu.top + tusKutusu.height / 2;
+  
+  const radyan = Math.atan2(dokunma.clientY - merkezY, dokunma.clientX - merkezX);
+  let derece = radyan * (180 / Math.PI) - 90;
+
+  aci = derece;
+  sesTusu.style.transform = `rotate(${aci}deg)`;
+  
+  let hesaplananSes = Math.abs(Math.round((derece + 180) / 3.6)) % 101;
+  sesCalici.volume = hesaplananSes / 100;
+  sesGostergesi.innerText = `VOL: ${hesaplananSes}%`;
+}
+
+sesTusu.addEventListener('mousedown', () => { surukleniyor = true; });
+sesTusu.addEventListener('touchstart', () => { surukleniyor = true; });
+document.addEventListener('mouseup', () => { surukleniyor = false; });
+document.addEventListener('touchend', () => { surukleniyor = false; });
+document.addEventListener('mousemove', dondur);
+document.addEventListener('touchmove', dondur);
+
+function tetikleDosyaSecici() {
+  document.getElementById('dosyaSecici').click();
+}
+
+function sarkiYukle(event) {
+  const dosyalar = event.target.files;
+  if (dosyalar.length === 0) return;
+  sarkiListesi = [];
+  for (let i = 0; i < dosyalar.length; i++) {
+    const dosya = dosyalar[i];
+    sarkiListesi.push({
+      ad: dosya.name.replace(/\.[^/.]+$/, ""),
+      url: URL.createObjectURL(dosya)
+    });
+  }
+  aktifSarkiIndex = 0;
+  listeGuncelle();
+  sarkiCal(0);
+}
+
+function listeGuncelle() {
+  ekranYaziAlani.innerHTML = "";
+  sarkiListesi.forEach((sarki, index) => {
+    const sarkiSatir = document.createElement('div');
+    sarkiSatir.className = "sarki-satir";
+    if (index === aktifSarkiIndex) {
+      sarkiSatir.className += " caliyor";
+      sarkiSatir.innerText = `▶ ${index + 1}. ${sarki.ad}`;
+    } else {
+      sarkiSatir.innerText = `  ${index + 1}. ${sarki.ad}`;
+    }
+    sarkiSatir.onclick = () => { sarkiCal(index); };
+    ekranYaziAlani.appendChild(sarkiSatir);
+  });
+}
+
+function sarkiCal(index) {
+  if (sarkiListesi.length === 0) return;
+  aktifSarkiIndex = index;
+  sesCalici.src = sarkiListesi[aktifSarkiIndex].url;
+  sesCalici.play();
+  playBtn.innerText = "⏸ PAUSE";
+  listeGuncelle();
+}
+
+function playPause() {
+  if (sarkiListesi.length === 0) {
+    ekranYaziAlani.innerHTML = "LÜTFEN ÖNCE [APP] TUŞUNA BASIP ŞARKI YÜKLEYİN!";
+    return;
+  }
+  if (sesCalici.paused) {
+    sesCalici.play();
+    playBtn.innerText = "⏸ PAUSE";
+  } else {
+    sesCalici.pause();
+    playBtn.innerText = "▶ PLAY";
+  }
+  listeGuncelle();
+}
+
+function sonrakiSarki() {
+  if (sarkiListesi.length === 0) return;
+  sarkiCal((aktifSarkiIndex + 1) % sarkiListesi.length);
+}
+
+function oncekiSarki() {
+  if (sarkiListesi.length === 0) return;
+  sarkiCal((aktifSarkiIndex - 1 + sarkiListesi.length) % sarkiListesi.length);
+}
+
+sesCalici.onended = function() { sonrakiSarki(); };
+
+const renkler = ["#ff3333", "#3399ff", "#00ff66", "#ffcc00", "#ff33ff"];
+let renkIndex = 0;
+function renkDegistir() {
+  renkIndex = (renkIndex + 1) % renkler.length;
+  const yeniRenk = renkler[renkIndex];
+  document.querySelector('.teyp-govde').style.borderColor = yeniRenk;
+  document.querySelector('.teyp-govde').style.boxShadow = `0 0 25px ${yeniRenk}`;
+}
+</script>
+</body>
+</html>
